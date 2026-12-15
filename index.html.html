@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Oculto de Natal da Família</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tone.js para feedback sonoro suave opcional -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            natal: {
+              vermelho: '#B91C1C',
+              vermelhoEscuro: '#991B1B',
+              vermelhoClaro: '#FEF2F2',
+              verde: '#15803D',
+              verdeEscuro: '#166534',
+              verdeClaro: '#F0FDF4',
+              dourado: '#B45309',
+              douradoClaro: '#FFFBEB',
+              creme: '#FAF8F5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Garantir foco visível e alto contraste para acessibilidade */
+    *:focus-visible {
+      outline: 3px solid #B45309;
+      outline-offset: 2px;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    /* Animação suave para revelação */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-natal-creme text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Barra de Notificação Flutuante (Toast) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl border-2 border-amber-400 text-center text-lg font-semibold transition-all">
+    Mensagem aqui
+  </div>
+
+  <!-- Cabeçalho Acolhedor -->
+  <header class="bg-natal-vermelho text-white shadow-md border-b-4 border-amber-500">
+    <div class="max-w-4xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 text-center sm:text-left">
+        <span class="text-4xl" aria-hidden="true">🎄</span>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Amigo Oculto de Natal</h1>
+          <p class="text-red-100 text-base sm:text-lg font-medium">Simples, sigiloso e feito para toda a família</p>
+        </div>
+      </div>
+
+      <!-- Controle de Som Suave -->
+      <button id="btn-som" type="button" onclick="alternarSom()" class="flex items-center gap-2 bg-red-900/60 hover:bg-red-900 text-white px-4 py-2.5 rounded-xl border border-red-300/40 text-base font-semibold transition cursor-pointer" aria-pressed="true">
+        <span id="icone-som" class="text-xl" aria-hidden="true">🔔</span>
+        <span id="texto-som">Som: Ligado</span>
+      </button>
+    </div>
+
+    <!-- Navegação Principal por Abas Grandes -->
+    <nav class="max-w-4xl mx-auto px-4 pt-2 pb-4" aria-label="Modos de uso">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="tab-organizador" type="button" onclick="mudarAba('organizador')"
+          class="w-full py-4 px-5 rounded-2xl text-lg sm:text-xl font-bold flex items-center justify-center gap-3 transition shadow-sm cursor-pointer border-2">
+          <span class="text-2xl" aria-hidden="true">⚙️</span>
+          <span>1. Configurar Sorteio (Organizador)</span>
+        </button>
+
+        <button id="tab-participante" type="button" onclick="mudarAba('participante')"
+          class="w-full py-4 px-5 rounded-2xl text-lg sm:text-xl font-bold flex items-center justify-center gap-3 transition shadow-sm cursor-pointer border-2">
+          <span class="text-2xl" aria-hidden="true">🎁</span>
+          <span>2. Ver Meu Amigo Oculto (Participante)</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Banner Ilustrado da Família Lima -->
+    <div id="banner-familia-lima" class="mb-6 bg-white p-2 sm:p-3 rounded-3xl shadow-md border-2 border-amber-400 overflow-hidden">
+      <img src="capa-familia-lima.jpeg" alt="Ilustração de Natal da Família Lima"
+        onerror="document.getElementById('banner-familia-lima').classList.add('hidden')"
+        class="w-full max-h-96 object-cover rounded-2xl mx-auto block" />
+    </div>
+
+    <!-- =====================================================================
+         ABA 1: CONFIGURAÇÃO E SORTEIO (ORGANIZADOR)
+         ===================================================================== -->
+    <section id="painel-organizador" class="space-y-8">
+
+      <!-- Barra de Ações Rápidas (Exemplo e Limpar) -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border-2 border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">Comece por aqui</h2>
+          <p class="text-slate-600 text-base">Preencha os dados da família ou carregue um exemplo para testar.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          <button type="button" onclick="carregarExemplo()" class="flex-1 sm:flex-none bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-bold py-3 px-4 rounded-xl text-base transition cursor-pointer">
+            ✨ Carregar Exemplo
+          </button>
+          <button type="button" onclick="pedirConfirmacaoLimpar()" class="flex-1 sm:flex-none bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 font-bold py-3 px-4 rounded-xl text-base transition cursor-pointer">
+            🗑️ Limpar Tudo
+          </button>
+        </div>
+      </div>
+
+      <!-- Caixa de Confirmação Inline para Limpar Tudo (Sem alert/confirm) -->
+      <div id="caixa-confirmar-limpar" class="hidden bg-red-50 border-2 border-red-400 p-5 rounded-2xl shadow-md animate-pop">
+        <p class="text-lg font-bold text-red-900 mb-3">Tem certeza que deseja apagar todos os participantes e o sorteio atual?</p>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="limparTudoConfirmado()" class="bg-natal-vermelho hover:bg-natal-vermelhoEscuro text-white font-bold py-3 px-6 rounded-xl text-base cursor-pointer">
+            Sim, apagar tudo
+          </button>
+          <button type="button" onclick="fecharConfirmacaoLimpar()" class="bg-white hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-bold py-3 px-6 rounded-xl text-base cursor-pointer">
+            Cancelar
+          </button>
+        </div>
+      </div>
+
+      <!-- Passo 1: Detalhes da Festa -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border-2 border-slate-200 space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-200 pb-3">
+          <span class="bg-natal-vermelho text-white w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-lg">1</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Detalhes da Troca de Presentes</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label for="input-data" class="block text-lg font-bold text-slate-800 mb-2">📅 Data e Horário da Revelação</label>
+            <input type="text" id="input-data" oninput="salvarConfiguracoes()" placeholder="Ex: 24 de Dezembro às 22h"
+              class="w-full p-4 text-lg rounded-xl border-2 border-slate-300 focus:border-natal-verde bg-slate-50" />
+          </div>
+
+          <div>
+            <label for="input-valor" class="block text-lg font-bold text-slate-800 mb-2">💰 Valor Sugerido do Presente</label>
+            <input type="text" id="input-valor" oninput="salvarConfiguracoes()" placeholder="Ex: Entre R$ 50 e R$ 80"
+              class="w-full p-4 text-lg rounded-xl border-2 border-slate-300 focus:border-natal-verde bg-slate-50" />
+          </div>
+        </div>
+
+        <div>
+          <label for="input-regras" class="block text-lg font-bold text-slate-800 mb-2">📝 Regras ou Recados para a Família</label>
+          <textarea id="input-regras" rows="2" oninput="salvarConfiguracoes()" placeholder="Ex: Cada pessoa vai dar 3 dicas antes de revelar quem tirou!"
+            class="w-full p-4 text-lg rounded-xl border-2 border-slate-300 focus:border-natal-verde bg-slate-50"></textarea>
+        </div>
+      </div>
+
+      <!-- Passo 2: Cadastro de Participantes -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border-2 border-slate-200 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div class="flex items-center gap-3">
+            <span class="bg-natal-vermelho text-white w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-lg">2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Participantes da Família</h2>
+          </div>
+          <span id="contador-participantes" class="bg-natal-verdeClaro text-natal-verdeEscuro border border-natal-verde px-3 py-1 rounded-full font-bold text-base">
+            0 pessoas
+          </span>
+        </div>
+
+        <!-- Formulário de Adição -->
+        <form id="form-participante" onsubmit="adicionarParticipante(event)" class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="novo-nome" class="block text-base font-bold text-slate-800 mb-1.5">Nome ou Apelido na Família *</label>
+              <input type="text" id="novo-nome" required placeholder="Ex: Vovó Maria, Tio João..."
+                class="w-full p-3.5 text-lg rounded-xl border-2 border-slate-300 bg-white focus:border-natal-verde" />
+            </div>
+
+            <div>
+              <label for="novo-whatsapp" class="block text-base font-bold text-slate-800 mb-1.5">WhatsApp (Opcional)</label>
+              <input type="tel" id="novo-whatsapp" oninput="aplicarMascaraTelefone(this)" maxlength="15" placeholder="(11) 99999-9999"
+                class="w-full p-3.5 text-lg rounded-xl border-2 border-slate-300 bg-white focus:border-natal-verde" />
+            </div>
+          </div>
+
+          <div>
+            <label for="novo-presente" class="block text-base font-bold text-slate-800 mb-1.5">🎁 Sugestão de Presente / O que gostaria de ganhar</label>
+            <input type="text" id="novo-presente" placeholder="Ex: Livro, chocolate amargo, camisa tamanho G, perfume suave..."
+              class="w-full p-3.5 text-lg rounded-xl border-2 border-slate-300 bg-white focus:border-natal-verde" />
+          </div>
+
+          <!-- Campo de Cor Escolhida para o Presente -->
+          <div class="bg-white p-4 rounded-xl border-2 border-slate-200 space-y-3">
+            <label for="novo-cor" class="block text-base font-bold text-slate-800">🎨 Cor Escolhida para o Presente *</label>
+            <p class="text-sm text-slate-600">Toque em uma cor abaixo ou digite a cor preferida desta pessoa:</p>
+            
+            <!-- Paleta rápida de cores clicáveis -->
+            <div id="paleta-cores" class="flex flex-wrap gap-2" role="group" aria-label="Paleta rápida de cores">
+              <button type="button" onclick="selecionarCorRapida('Vermelho', '#DC2626')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-red-600 border border-black/20"></span> Vermelho
+              </button>
+              <button type="button" onclick="selecionarCorRapida('Azul', '#2563EB')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-blue-600 border border-black/20"></span> Azul
+              </button>
+              <button type="button" onclick="selecionarCorRapida('Verde', '#16A34A')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-green-600 border border-black/20"></span> Verde
+              </button>
+              <button type="button" onclick="selecionarCorRapida('Amarelo', '#EAB308')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-yellow-400 border border-black/20"></span> Amarelo
+              </button>
+              <button type="button" onclick="selecionarCorRapida('Branco', '#FFFFFF')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-white border border-slate-400"></span> Branco
+              </button>
+              <button type="button" onclick="selecionarCorRapida('Preto', '#1E293B')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-slate-800 border border-black/20"></span> Preto
+              </button>
+              <button type="button" onclick="selecionarCorRapida('Rosa', '#EC4899')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-pink-500 border border-black/20"></span> Rosa
+              </button>
+              <button type="button" onclick="selecionarCorRapida('Roxo', '#9333EA')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-purple-600 border border-black/20"></span> Roxo
+              </button>
+              <button type="button" onclick="selecionarCorRapida('Laranja', '#F97316')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-orange-500 border border-black/20"></span> Laranja
+              </button>
+              <button type="button" onclick="selecionarCorRapida('Dourado', '#D97706')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-slate-400 bg-slate-50 font-bold text-sm text-slate-800 cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-amber-500 border border-black/20"></span> Dourado
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <input type="color" id="novo-cor-hex" value="#DC2626" title="Escolher tom da cor"
+                class="w-14 h-14 p-1 rounded-xl border-2 border-slate-300 bg-white cursor-pointer shrink-0" />
+              <input type="text" id="novo-cor" required placeholder="Ex: Azul Marinho, Vermelho, Dourado..."
+                class="w-full p-3.5 text-lg rounded-xl border-2 border-slate-300 bg-slate-50 focus:bg-white focus:border-natal-verde" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full sm:w-auto bg-natal-verde hover:bg-natal-verdeEscuro text-white font-bold text-lg py-4 px-8 rounded-xl shadow transition flex items-center justify-center gap-2 cursor-pointer">
+            <span class="text-xl" aria-hidden="true">➕</span>
+            <span>Adicionar Pessoa na Lista</span>
+          </button>
+        </form>
+
+        <!-- Lista de Participantes Cadastrados -->
+        <div id="lista-participantes" class="space-y-3">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- Passo 3: Restrições de Sorteio -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border-2 border-slate-200 space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-200 pb-3">
+          <span class="bg-natal-vermelho text-white w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-lg">3</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Quem NÃO pode tirar quem? (Opcional)</h2>
+            <p class="text-slate-600 text-base">Útil para evitar que casais ou pessoas da mesma casa tirem um ao outro.</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+          <div class="flex-1">
+            <label for="restricao-a" class="block text-base font-bold text-slate-800 mb-1">Esta pessoa:</label>
+            <select id="restricao-a" class="w-full p-3.5 text-lg rounded-xl border-2 border-slate-300 bg-white">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+
+          <div class="py-2 sm:py-3.5 text-center font-bold text-red-700 text-base">
+            🚫 não pode tirar
+          </div>
+
+          <div class="flex-1">
+            <label for="restricao-b" class="block text-base font-bold text-slate-800 mb-1">Esta outra pessoa:</label>
+            <select id="restricao-b" class="w-full p-3.5 text-lg rounded-xl border-2 border-slate-300 bg-white">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+
+          <button type="button" onclick="adicionarRestricao()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3.5 px-5 rounded-xl text-base transition cursor-pointer">
+            Bloquear Par
+          </button>
+        </div>
+
+        <div id="lista-restricoes" class="flex flex-wrap gap-2.5">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- Passo 4: Botão Principal de Sorteio -->
+      <div class="bg-gradient-to-br from-red-50 to-amber-50 p-6 sm:p-8 rounded-3xl shadow-md border-2 border-amber-300 text-center space-y-4">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tudo pronto para sortear?</h2>
+        <p class="text-lg text-slate-700 max-w-2xl mx-auto">
+          O resultado ficará <strong>100% oculto</strong> na sua tela para que você mesmo possa participar sem estragar a surpresa!
+        </p>
+
+        <!-- Alerta de Erro no Sorteio -->
+        <div id="erro-sorteio" role="alert" class="hidden bg-red-100 border-2 border-red-500 text-red-900 p-4 rounded-2xl text-lg font-bold max-w-xl mx-auto">
+        </div>
+
+        <button type="button" onclick="realizarSorteio()" class="w-full sm:w-auto bg-natal-vermelho hover:bg-natal-vermelhoEscuro text-white font-extrabold text-xl sm:text-2xl py-5 px-10 rounded-2xl shadow-lg hover:shadow-xl transition transform active:scale-98 flex items-center justify-center gap-3 mx-auto cursor-pointer">
+          <span class="text-3xl" aria-hidden="true">🎲</span>
+          <span id="texto-btn-sortear">Realizar Sorteio Agora!</span>
+        </button>
+      </div>
+
+      <!-- Passo 5: Área de Envio Sigiloso (Aparece após o sorteio) -->
+      <div id="area-resultados-sigilosos" class="hidden bg-white p-6 rounded-3xl shadow-md border-2 border-natal-verde space-y-6 animate-pop">
+        <div class="bg-natal-verdeClaro border-2 border-natal-verde p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3 text-center sm:text-left">
+            <span class="text-4xl" aria-hidden="true">🔒</span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-natal-verdeEscuro">Sorteio Sigiloso Pronto!</h2>
+              <p class="text-slate-700 text-base sm:text-lg">
+                Cada pessoa recebeu um <strong>Link Secreto</strong>. O nome do amigo oculto <strong>não aparece</strong> na mensagem do WhatsApp — você também pode participar sem saber!
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="mudarAba('participante')" class="w-full sm:w-auto bg-natal-verde hover:bg-natal-verdeEscuro text-white font-bold py-3.5 px-5 rounded-xl text-base shadow transition cursor-pointer whitespace-nowrap">
+            📱 Abrir Tela de Revelação no Celular
+          </button>
+        </div>
+
+        <!-- Aviso sobre hospedagem / arquivo local para links externos -->
+        <div id="aviso-link-local" class="hidden bg-amber-50 border-2 border-amber-300 p-4 rounded-2xl text-amber-950 text-base">
+          <strong>💡 Dica importante sobre os links:</strong> Como você abriu este arquivo direto do aparelho (<code>file://</code>), o link só funcionará se o arquivo estiver hospedado online (ex: GitHub Pages, Netlify ou Vercel). Se preferir fazer tudo neste mesmo celular, use o botão verde <strong>"Abrir Tela de Revelação no Celular"</strong> acima!
+        </div>
+
+        <div id="cards-envio-whatsapp" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Cartões individuais gerados via JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         ABA 2: TELA DO PARTICIPANTE (FOCO TOTAL EM IDOSOS / PASSAR CELULAR / LINK)
+         ===================================================================== -->
+    <section id="painel-participante" class="hidden space-y-6">
+
+      <!-- Banner exclusivo quando aberto via Link Secreto do WhatsApp -->
+      <div id="banner-link-secreto" class="hidden bg-amber-100 border-2 border-amber-400 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl" aria-hidden="true">💌</span>
+          <p class="text-lg font-bold text-amber-950">Você abriu seu Bilhete Secreto de Natal!</p>
+        </div>
+        <button type="button" onclick="sairModoLinkSecreto()" class="bg-white hover:bg-amber-50 text-amber-950 border border-amber-400 font-bold py-2 px-4 rounded-xl text-base cursor-pointer">
+          Ir para Tela Inicial
+        </button>
+      </div>
+
+      <!-- Estado 0: Sorteio ainda não realizado -->
+      <div id="participante-sem-sorteio" class="bg-white p-8 rounded-3xl shadow-sm border-2 border-slate-200 text-center space-y-5">
+        <span class="text-6xl block" aria-hidden="true">🎅</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">O sorteio ainda não foi feito!</h2>
+        <p class="text-xl text-slate-600 max-w-lg mx-auto leading-relaxed">
+          Peça ao organizador da família para cadastrar os nomes e clicar em <strong>"Realizar Sorteio Agora"</strong> na primeira aba.
+        </p>
+        <button type="button" onclick="mudarAba('organizador')" class="bg-natal-vermelho hover:bg-natal-vermelhoEscuro text-white font-bold text-xl py-4 px-8 rounded-2xl shadow transition cursor-pointer">
+          Ir para Configuração
+        </button>
+      </div>
+
+      <!-- Fluxo Simplificado de 2 Passos para Idosos -->
+      <div id="participante-fluxo" class="hidden space-y-6">
+
+        <!-- Passo A: Escolha do Nome -->
+        <div id="etapa-escolher-nome" class="bg-white p-6 sm:p-10 rounded-3xl shadow-md border-2 border-slate-200 space-y-6">
+          <div class="text-center space-y-2">
+            <span class="inline-block bg-amber-100 text-amber-900 font-extrabold px-4 py-1.5 rounded-full text-lg border border-amber-300">
+              Passo 1 de 2
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">Qual é o seu nome?</h2>
+            <p class="text-xl text-slate-600">Toque no seu nome na lista abaixo para continuar:</p>
+          </div>
+
+          <div id="grade-nomes-participantes" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <!-- Botões gigantes com os nomes dos participantes -->
+          </div>
+        </div>
+
+        <!-- Passo B: Confirmação de Identidade (Evita cliques acidentais de outros parentes) -->
+        <div id="etapa-confirmar-identidade" class="hidden bg-white p-6 sm:p-10 rounded-3xl shadow-md border-2 border-amber-400 text-center space-y-6 animate-pop">
+          <span class="inline-block bg-amber-100 text-amber-900 font-extrabold px-4 py-1.5 rounded-full text-lg border border-amber-300">
+            Passo 2 de 2
+          </span>
+
+          <div class="space-y-3">
+            <p class="text-2xl text-slate-700 font-medium">Atenção para não ver o segredo de outra pessoa!</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">
+              Você é <span id="nome-confirmacao" class="text-natal-vermelho underline decoration-amber-400"></span>?
+            </h2>
+          </div>
+
+          <div class="flex flex-col gap-4 max-w-md mx-auto pt-2">
+            <button type="button" onclick="revelarAmigoOculto()" class="w-full bg-natal-verde hover:bg-natal-verdeEscuro text-white font-extrabold text-2xl py-6 px-6 rounded-2xl shadow-lg transition transform active:scale-98 flex items-center justify-center gap-3 cursor-pointer">
+              <span class="text-3xl" aria-hidden="true">🎁</span>
+              <span>Sim! Descobrir Quem Eu Tirei</span>
+            </button>
+
+            <button type="button" onclick="voltarParaListaNomes()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 font-bold text-xl py-4 px-6 rounded-2xl transition cursor-pointer">
+              ← Não, escolher outro nome
+            </button>
+          </div>
+        </div>
+
+        <!-- Passo C: Resultado Revelado com Letras Enormes -->
+        <div id="etapa-resultado-revelado" class="hidden bg-white p-6 sm:p-10 rounded-3xl shadow-xl border-4 border-natal-verde text-center space-y-6 animate-pop">
+          <div class="space-y-2">
+            <p class="text-xl sm:text-2xl font-bold text-slate-600">
+              Olá, <span id="resultado-quem-tirou" class="text-slate-900"></span>! Seu Amigo Oculto é:
+            </p>
+
+            <div class="bg-natal-verdeClaro border-2 border-natal-verde rounded-3xl p-6 sm:p-8 my-4 shadow-inner">
+              <span class="text-5xl block mb-2" aria-hidden="true">🎄</span>
+              <h2 id="resultado-nome-sorteado" class="text-4xl sm:text-5xl font-extrabold text-natal-verdeEscuro tracking-tight break-words">
+                NOME AQUI
+              </h2>
+            </div>
+          </div>
+
+          <!-- Destaque Grande da Cor Escolhida pelo Sorteado -->
+          <div id="bloco-cor-sorteado" class="bg-white border-4 border-slate-800 rounded-3xl p-5 sm:p-6 max-w-xl mx-auto shadow-md flex flex-col sm:flex-row items-center justify-center gap-4">
+            <span id="amostra-cor-sorteado" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-4 border-slate-900 shadow-inner shrink-0" style="background-color: #DC2626;" aria-hidden="true"></span>
+            <div class="text-center sm:text-left">
+              <p class="text-base font-extrabold uppercase tracking-wider text-slate-600">🎨 Cor Escolhida para o Presente:</p>
+              <p id="resultado-cor-sorteado" class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-0.5">
+                Vermelho
+              </p>
+              <p class="text-base text-slate-600 mt-1">Compre o presente nessa cor!</p>
+            </div>
+          </div>
+
+          <!-- Cartão de Dica de Presente e Detalhes -->
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 sm:p-6 text-left space-y-4 max-w-xl mx-auto">
+            <div>
+              <p class="text-base font-bold text-amber-900 uppercase tracking-wide">🎁 Sugestão de Presente:</p>
+              <p id="resultado-sugestao-presente" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                Não informou sugestão.
+              </p>
+            </div>
+
+            <div id="bloco-detalhes-extras" class="border-t border-amber-200 pt-3 space-y-2 text-lg text-slate-800">
+              <p id="resultado-valor"></p>
+              <p id="resultado-data"></p>
+              <p id="resultado-regras"></p>
+            </div>
+          </div>
+
+          <!-- Botão Grande para Esconder Antes de Passar o Celular -->
+          <div class="pt-4 max-w-md mx-auto">
+            <button type="button" onclick="esconderResultado()" class="w-full bg-natal-vermelho hover:bg-natal-vermelhoEscuro text-white font-extrabold text-2xl py-6 px-6 rounded-2xl shadow-lg transition flex items-center justify-center gap-3 cursor-pointer">
+              <span class="text-3xl" aria-hidden="true">🙈</span>
+              <span>Esconder Novamente</span>
+            </button>
+            <p class="text-base text-slate-600 font-medium mt-3">
+              Toque no botão vermelho acima antes de passar o celular para o próximo familiar.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="text-center py-6 px-4 text-slate-600 text-base border-t border-slate-200 bg-white mt-auto">
+    <p>Feliz Natal para toda a família! 🎄✨ Seus dados ficam salvos apenas neste aparelho.</p>
+  </footer>
+
+  <!-- =====================================================================
+       LÓGICA JAVASCRIPT (ESTADO, ALGORITMO DE SORTEIO, WHATSAPP E ÁUDIO)
+       ===================================================================== -->
+  <script>
+    // Chave de armazenamento local
+    const STORAGE_KEY = 'amigo_oculto_natal_familia_v1';
+
+    // Estado principal da aplicação
+    let estado = {
+      abaAtiva: 'organizador',
+      somAtivo: true,
+      config: {
+        data: '',
+        valor: '',
+        regras: ''
+      },
+      participantes: [], // { id, nome, whatsapp, presente, cor, corHex }
+      restricoes: [],    // { id, deId, paraId }
+      sorteio: null      // Mapa { [quemTiraId]: quemFoiTiradoId }
+    };
+
+    let participanteSelecionadoId = null;
+    let dadosLinkSecretoAtual = null;
+
+    // -----------------------------------------------------------------------
+    // 1. FEEDBACK SONORO SUAVE (TONE.JS)
+    // -----------------------------------------------------------------------
+    async function tocarSomSuave(tipo) {
+      if (!estado.somAtivo || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') {
+          await Tone.start();
+        }
+        const synth = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.02, decay: 0.15, sustain: 0.05, release: 0.4 }
+        }).toDestination();
+        synth.volume.value = -12;
+
+        const now = Tone.now();
+        if (tipo === 'sucesso') {
+          // Acorde natalino suave (Dó - Mi - Sol - Dó5)
+          synth.triggerAttackRelease('C5', '16n', now);
+          synth.triggerAttackRelease('E5', '16n', now + 0.1);
+          synth.triggerAttackRelease('G5', '16n', now + 0.2);
+          synth.triggerAttackRelease('C6', '8n', now + 0.3);
+        } else if (tipo === 'revelar') {
+          synth.triggerAttackRelease('G5', '16n', now);
+          synth.triggerAttackRelease('C6', '8n', now + 0.12);
+        } else {
+          synth.triggerAttackRelease('E5', '32n', now);
+        }
+      } catch (e) {
+        // Ignora falhas de áudio caso o navegador bloqueie autoplay
+      }
+    }
+
+    function alternarSom() {
+      estado.somAtivo = !estado.somAtivo;
+      salvarEstado();
+      atualizarBotaoSom();
+      if (estado.somAtivo) tocarSomSuave('clique');
+    }
+
+    function atualizarBotaoSom() {
+      const btn = document.getElementById('btn-som');
+      const icone = document.getElementById('icone-som');
+      const texto = document.getElementById('texto-som');
+      btn.setAttribute('aria-pressed', estado.somAtivo);
+      if (estado.somAtivo) {
+        icone.textContent = '🔔';
+        texto.textContent = 'Som: Ligado';
+      } else {
+        icone.textContent = '🔕';
+        texto.textContent = 'Som: Mudo';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. NOTIFICAÇÕES VISUAIS (TOAST)
+    // -----------------------------------------------------------------------
+    let toastTimeout = null;
+    function mostrarToast(mensagem) {
+      const toast = document.getElementById('toast');
+      toast.textContent = mensagem;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. PERSISTÊNCIA NO LOCALSTORAGE
+    // -----------------------------------------------------------------------
+    function salvarEstado() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+      } catch (e) {
+        console.error('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    function carregarEstado() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_KEY);
+        if (salvo) {
+          const parsed = JSON.parse(salvo);
+          estado = { ...estado, ...parsed };
+        }
+      } catch (e) {
+        console.error('Erro ao carregar do localStorage:', e);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. NAVEGAÇÃO ENTRE ABAS
+    // -----------------------------------------------------------------------
+    function mudarAba(aba) {
+      estado.abaAtiva = aba;
+      salvarEstado();
+      tocarSomSuave('clique');
+
+      const tabOrg = document.getElementById('tab-organizador');
+      const tabPart = document.getElementById('tab-participante');
+      const painelOrg = document.getElementById('painel-organizador');
+      const painelPart = document.getElementById('painel-participante');
+
+      if (aba === 'organizador') {
+        tabOrg.className = 'w-full py-4 px-5 rounded-2xl text-lg sm:text-xl font-extrabold flex items-center justify-center gap-3 transition shadow-md cursor-pointer border-2 bg-white text-natal-vermelho border-amber-400';
+        tabPart.className = 'w-full py-4 px-5 rounded-2xl text-lg sm:text-xl font-bold flex items-center justify-center gap-3 transition cursor-pointer border-2 bg-red-900/50 text-white border-red-300/30 hover:bg-red-900';
+        painelOrg.classList.remove('hidden');
+        painelPart.classList.add('hidden');
+      } else {
+        tabPart.className = 'w-full py-4 px-5 rounded-2xl text-lg sm:text-xl font-extrabold flex items-center justify-center gap-3 transition shadow-md cursor-pointer border-2 bg-white text-natal-verdeEscuro border-amber-400';
+        tabOrg.className = 'w-full py-4 px-5 rounded-2xl text-lg sm:text-xl font-bold flex items-center justify-center gap-3 transition cursor-pointer border-2 bg-red-900/50 text-white border-red-300/30 hover:bg-red-900';
+        painelPart.classList.remove('hidden');
+        painelOrg.classList.add('hidden');
+        prepararTelaParticipante();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. GERENCIAMENTO DE PARTICIPANTES, CONFIGURAÇÕES E RESTRIÇÕES
+    // -----------------------------------------------------------------------
+    function gerarId() {
+      return 'id_' + Math.random().toString(36).substring(2, 10);
+    }
+
+    function aplicarMascaraTelefone(input) {
+      let v = input.value.replace(/\D/g, '');
+      if (v.length > 11) v = v.slice(0, 11);
+      if (v.length > 6) {
+        input.value = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
+      } else if (v.length > 2) {
+        input.value = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+      } else if (v.length > 0) {
+        input.value = `(${v}`;
+      }
+    }
+
+    function salvarConfiguracoes() {
+      estado.config.data = document.getElementById('input-data').value.trim();
+      estado.config.valor = document.getElementById('input-valor').value.trim();
+      estado.config.regras = document.getElementById('input-regras').value.trim();
+      salvarEstado();
+    }
+
+    function selecionarCorRapida(nomeCor, hexCor) {
+      document.getElementById('novo-cor').value = nomeCor;
+      document.getElementById('novo-cor-hex').value = hexCor;
+      tocarSomSuave('clique');
+    }
+
+    function inferirHexDaCor(nomeCor) {
+      if (!nomeCor) return '#DC2626';
+      const n = nomeCor.toLowerCase();
+      if (n.includes('vermelh') || n.includes('vinho') || n.includes('bordô')) return '#DC2626';
+      if (n.includes('azul') || n.includes('marinho') || n.includes('ciano')) return '#2563EB';
+      if (n.includes('verd') || n.includes('esmeralda')) return '#16A34A';
+      if (n.includes('amarel')) return '#EAB308';
+      if (n.includes('branc') || n.includes('off')) return '#FFFFFF';
+      if (n.includes('pret') || n.includes('chumbo')) return '#1E293B';
+      if (n.includes('ros') || n.includes('pink')) return '#EC4899';
+      if (n.includes('rox') || n.includes('lilás') || n.includes('violeta')) return '#9333EA';
+      if (n.includes('laranj') || n.includes('coral')) return '#F97316';
+      if (n.includes('dourad') || n.includes('ouro')) return '#D97706';
+      if (n.includes('prat') || n.includes('cinza')) return '#94A3B8';
+      if (n.includes('marrom') || n.includes('bege') || n.includes('caqui')) return '#92400E';
+      return '#DC2626';
+    }
+
+    function adicionarParticipante(event) {
+      event.preventDefault();
+      const nomeInput = document.getElementById('novo-nome');
+      const whatsInput = document.getElementById('novo-whatsapp');
+      const presenteInput = document.getElementById('novo-presente');
+      const corInput = document.getElementById('novo-cor');
+      const corHexInput = document.getElementById('novo-cor-hex');
+
+      const nome = nomeInput.value.trim();
+      const cor = corInput.value.trim();
+      if (!nome || !cor) return;
+
+      // Evitar nomes idênticos para não confundir os idosos
+      const jaExiste = estado.participantes.some(p => p.nome.toLowerCase() === nome.toLowerCase());
+      if (jaExiste) {
+        mostrarToast('Já existe alguém com esse nome! Coloque um sobrenome ou apelido.');
+        nomeInput.focus();
+        return;
+      }
+
+      estado.participantes.push({
+        id: gerarId(),
+        nome: nome,
+        whatsapp: whatsInput.value.trim(),
+        presente: presenteInput.value.trim(),
+        cor: cor,
+        corHex: corHexInput.value || inferirHexDaCor(cor)
+      });
+
+      // Invalidar sorteio anterior caso a lista mude
+      estado.sorteio = null;
+
+      nomeInput.value = '';
+      whatsInput.value = '';
+      presenteInput.value = '';
+      corInput.value = '';
+      corHexInput.value = '#DC2626';
+      nomeInput.focus();
+
+      tocarSomSuave('clique');
+      salvarEstado();
+      renderizarTudo();
+      mostrarToast(`✅ ${nome} (Cor: ${cor}) entrou na lista!`);
+    }
+
+    function removerParticipante(id) {
+      const pessoa = estado.participantes.find(p => p.id === id);
+      estado.participantes = estado.participantes.filter(p => p.id !== id);
+      estado.restricoes = estado.restricoes.filter(r => r.deId !== id && r.paraId !== id);
+      estado.sorteio = null;
+
+      tocarSomSuave('clique');
+      salvarEstado();
+      renderizarTudo();
+      if (pessoa) mostrarToast(`${pessoa.nome} foi removido(a).`);
+    }
+
+    function adicionarRestricao() {
+      const selA = document.getElementById('restricao-a');
+      const selB = document.getElementById('restricao-b');
+      const deId = selA.value;
+      const paraId = selB.value;
+
+      if (!deId || !paraId) {
+        mostrarToast('Escolha as duas pessoas para bloquear o par.');
+        return;
+      }
+      if (deId === paraId) {
+        mostrarToast('Ninguém já pode tirar a si mesmo!');
+        return;
+      }
+
+      const jaBloqueado = estado.restricoes.some(r => r.deId === deId && r.paraId === paraId);
+      if (jaBloqueado) {
+        mostrarToast('Esse bloqueio já foi adicionado.');
+        return;
+      }
+
+      estado.restricoes.push({
+        id: gerarId(),
+        deId,
+        paraId
+      });
+
+      // Pergunta implícita útil: bloqueio mútuo costuma ser o esperado em casais,
+      // mas manteremos direcional claro ou permitimos adicionar o inverso facilmente.
+      // Vamos adicionar o inverso automaticamente se ainda não existir, pois em família "casal não tira casal" é bidirecional.
+      const inversoExiste = estado.restricoes.some(r => r.deId === paraId && r.paraId === deId);
+      if (!inversoExiste) {
+        estado.restricoes.push({
+          id: gerarId(),
+          deId: paraId,
+          paraId: deId
+        });
+      }
+
+      estado.sorteio = null;
+      selA.value = '';
+      selB.value = '';
+      tocarSomSuave('clique');
+      salvarEstado();
+      renderizarTudo();
+      mostrarToast('🚫 Bloqueio adicionado nos dois sentidos!');
+    }
+
+    function removerRestricao(id) {
+      const alvo = estado.restricoes.find(r => r.id === id);
+      if (alvo) {
+        // Remove o par e seu inverso se existir para manter consistência simples
+        estado.restricoes = estado.restricoes.filter(r =>
+          !(r.deId === alvo.deId && r.paraId === alvo.paraId) &&
+          !(r.deId === alvo.paraId && r.paraId === alvo.deId)
+        );
+      }
+      estado.sorteio = null;
+      tocarSomSuave('clique');
+      salvarEstado();
+      renderizarTudo();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. ALGORITMO DE SORTEIO COM RESTRIÇÕES (BACKTRACKING)
+    // -----------------------------------------------------------------------
+    function embaralharArray(lista) {
+      const copia = [...lista];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function realizarSorteio() {
+      const caixaErro = document.getElementById('erro-sorteio');
+      caixaErro.classList.add('hidden');
+
+      const n = estado.participantes.length;
+      if (n < 3) {
+        caixaErro.textContent = '⚠️ Adicione pelo menos 3 pessoas na família para fazer o sorteio!';
+        caixaErro.classList.remove('hidden');
+        return;
+      }
+
+      // Mapa de bloqueios para consulta O(1)
+      const bloqueios = new Set();
+      estado.restricoes.forEach(r => {
+        bloqueios.add(`${r.deId}->${r.paraId}`);
+      });
+
+      const ids = estado.participantes.map(p => p.id);
+
+      // Ordenar participantes pelos mais restritos primeiro (heurística MRV) para rapidez garantida
+      const candidatosPorPessoa = {};
+      for (const id of ids) {
+        const validos = ids.filter(destinoId => destinoId !== id && !bloqueios.has(`${id}->${destinoId}`));
+        if (validos.length === 0) {
+          const pessoa = estado.participantes.find(p => p.id === id);
+          caixaErro.textContent = `❌ Sorteio impossível: ${pessoa.nome} ficou sem nenhuma opção válida para tirar por causa dos bloqueios.`;
+          caixaErro.classList.remove('hidden');
+          return;
+        }
+        candidatosPorPessoa[id] = embaralharArray(validos);
+      }
+
+      const ordemBusca = [...ids].sort((a, b) => candidatosPorPessoa[a].length - candidatosPorPessoa[b].length);
+      const usados = new Set();
+      const atribuicao = {};
+
+      function backtrack(indice) {
+        if (indice === ordemBusca.length) {
+          return true;
+        }
+        const atualId = ordemBusca[indice];
+        const opcoes = candidatosPorPessoa[atualId];
+
+        for (const alvoId of opcoes) {
+          if (!usados.has(alvoId)) {
+            usados.add(alvoId);
+            atribuicao[atualId] = alvoId;
+
+            if (backtrack(indice + 1)) {
+              return true;
+            }
+
+            usados.delete(alvoId);
+            delete atribuicao[atualId];
+          }
+        }
+        return false;
+      }
+
+      const sucesso = backtrack(0);
+
+      if (!sucesso) {
+        caixaErro.textContent = '❌ Não foi possível fechar o sorteio com tantos bloqueios! Remova uma das restrições no Passo 3 e tente novamente.';
+        caixaErro.classList.remove('hidden');
+        return;
+      }
+
+      estado.sorteio = atribuicao;
+      salvarEstado();
+      tocarSomSuave('sucesso');
+      renderizarTudo();
+
+      const areaResultados = document.getElementById('area-resultados-sigilosos');
+      areaResultados.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. GERAÇÃO DE LINK SECRETO CODIFICADO E MENSAGEM PARA WHATSAPP
+    // -----------------------------------------------------------------------
+    function codificarPayloadBase64(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let binString = '';
+      bytes.forEach(b => {
+        binString += String.fromCharCode(b);
+      });
+      // Base64 URL-safe para não quebrar links no WhatsApp
+      return btoa(binString).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodificarPayloadBase64(token) {
+      try {
+        let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) {
+          base64 += '=';
+        }
+        const binString = atob(base64);
+        const bytes = new Uint8Array(binString.length);
+        for (let i = 0; i < binString.length; i++) {
+          bytes[i] = binString.charCodeAt(i);
+        }
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function gerarLinkSecreto(quemTiraId) {
+      const quemTira = estado.participantes.find(p => p.id === quemTiraId);
+      const tiradoId = estado.sorteio[quemTiraId];
+      const tirado = estado.participantes.find(p => p.id === tiradoId);
+      if (!quemTira || !tirado) return '';
+
+      const payload = {
+        q: quemTira.nome,
+        t: tirado.nome,
+        c: tirado.cor || 'Livre',
+        h: tirado.corHex || inferirHexDaCor(tirado.cor),
+        p: tirado.presente || '',
+        v: estado.config.valor || '',
+        d: estado.config.data || '',
+        r: estado.config.regras || ''
+      };
+
+      const token = codificarPayloadBase64(payload);
+      const baseUrl = window.location.href.split('#')[0];
+      return `${baseUrl}#revelar=${token}`;
+    }
+
+    function montarMensagemWhatsApp(quemTiraId) {
+      const quemTira = estado.participantes.find(p => p.id === quemTiraId);
+      const linkSecreto = gerarLinkSecreto(quemTiraId);
+
+      if (!quemTira || !linkSecreto) return '';
+
+      // IMPORTANTE: Não incluímos o nome do sorteado aqui para que o organizador
+      // que envia pelo WhatsApp NÃO veja quem cada pessoa tirou!
+      let msg = `🎄 *AMIGO OCULTO DE NATAL DA FAMÍLIA* 🎄\n\n`;
+      msg += `Olá, *${quemTira.nome}*! Tudo bem?\n`;
+      msg += `O sorteio já foi realizado em sigilo! 🔒\n\n`;
+      msg += `👇 *Toque no seu link secreto abaixo para descobrir quem você tirou e qual é a cor do presente:*\n`;
+      msg += `${linkSecreto}\n\n`;
+
+      if (estado.config.valor) {
+        msg += `💰 *Valor sugerido:* ${estado.config.valor}\n`;
+      }
+      if (estado.config.data) {
+        msg += `📅 *Data da revelação:* ${estado.config.data}\n`;
+      }
+      if (estado.config.regras) {
+        msg += `📝 *Combinado:* ${estado.config.regras}\n`;
+      }
+
+      msg += `\n🤫 _Não mostre o link para ninguém! Feliz Natal!_ ✨`;
+      return msg;
+    }
+
+    function enviarPeloWhatsApp(quemTiraId) {
+      const quemTira = estado.participantes.find(p => p.id === quemTiraId);
+      const mensagem = montarMensagemWhatsApp(quemTiraId);
+      const textoCodificado = encodeURIComponent(mensagem);
+
+      // Limpar telefone para formato internacional brasileiro
+      let telefoneLimpo = (quemTira.whatsapp || '').replace(/\D/g, '');
+      let url = '';
+
+      if (telefoneLimpo.length >= 10) {
+        if (!telefoneLimpo.startsWith('55')) {
+          telefoneLimpo = '55' + telefoneLimpo;
+        }
+        url = `https://wa.me/${telefoneLimpo}?text=${textoCodificado}`;
+      } else {
+        // Abre o WhatsApp para escolher o contato da agenda
+        url = `https://wa.me/?text=${textoCodificado}`;
+      }
+
+      tocarSomSuave('clique');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function copiarMensagem(quemTiraId, botaoEl) {
+      const mensagem = montarMensagemWhatsApp(quemTiraId);
+
+      // Uso obrigatório de textarea temporário + document.execCommand('copy') para compatibilidade com iframes
+      const textarea = document.createElement('textarea');
+      textarea.value = mensagem;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        tocarSomSuave('sucesso');
+        const textoOriginal = botaoEl.innerHTML;
+        botaoEl.innerHTML = '<span>✅ Copiado!</span>';
+        botaoEl.classList.add('bg-emerald-700', 'text-white', 'border-emerald-700');
+        mostrarToast('📋 Mensagem copiada! Agora é só colar no WhatsApp.');
+
+        setTimeout(() => {
+          botaoEl.innerHTML = textoOriginal;
+          botaoEl.classList.remove('bg-emerald-700', 'text-white', 'border-emerald-700');
+        }, 2500);
+      } catch (err) {
+        mostrarToast('Não foi possível copiar automaticamente.');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. RENDERIZAÇÃO DA INTERFACE DO ORGANIZADOR
+    // -----------------------------------------------------------------------
+    function renderizarTudo() {
+      atualizarBotaoSom();
+
+      // Preencher inputs de configuração
+      document.getElementById('input-data').value = estado.config.data || '';
+      document.getElementById('input-valor').value = estado.config.valor || '';
+      document.getElementById('input-regras').value = estado.config.regras || '';
+
+      // Atualizar contador
+      const total = estado.participantes.length;
+      document.getElementById('contador-participantes').textContent =
+        total === 1 ? '1 pessoa' : `${total} pessoas`;
+
+      // Renderizar lista de participantes
+      const listaEl = document.getElementById('lista-participantes');
+      if (total === 0) {
+        listaEl.innerHTML = `
+          <div class="text-center py-6 text-slate-500 text-lg bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            Nenhuma pessoa adicionada ainda. Preencha o nome e a cor acima!
+          </div>
+        `;
+      } else {
+        listaEl.innerHTML = estado.participantes.map((p, idx) => {
+          const hex = p.corHex || inferirHexDaCor(p.cor);
+          const corTexto = p.cor || 'Não informada';
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-xl text-slate-900">${idx + 1}. ${escapeHTML(p.nome)}</span>
+                  <span class="inline-flex items-center gap-1.5 text-sm bg-slate-100 text-slate-900 border border-slate-300 font-bold px-3 py-0.5 rounded-full">
+                    <span class="w-3.5 h-3.5 rounded-full border border-black/30" style="background-color: ${escapeHTML(hex)};"></span>
+                    Cor: ${escapeHTML(corTexto)}
+                  </span>
+                  ${p.whatsapp ? `<span class="text-sm bg-green-100 text-green-900 font-semibold px-2.5 py-0.5 rounded-full">📱 ${escapeHTML(p.whatsapp)}</span>` : ''}
+                </div>
+                <p class="text-base text-slate-600">
+                  <strong class="text-slate-800">🎁 Sugestão:</strong> ${p.presente ? escapeHTML(p.presente) : '<span class="italic text-slate-400">Não informada</span>'}
+                </p>
+              </div>
+              <button type="button" onclick="removerParticipante('${p.id}')" class="self-end sm:self-center bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2.5 px-4 rounded-xl text-base transition cursor-pointer" aria-label="Remover ${escapeHTML(p.nome)}">
+                Remover
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Atualizar selects de restrições
+      const selA = document.getElementById('restricao-a');
+      const selB = document.getElementById('restricao-b');
+      const opcoesHTML = '<option value="">Selecione...</option>' +
+        estado.participantes.map(p => `<option value="${p.id}">${escapeHTML(p.nome)}</option>`).join('');
+      selA.innerHTML = opcoesHTML;
+      selB.innerHTML = opcoesHTML;
+
+      // Renderizar lista de restrições (evitando exibir duplicatas visuais de pares mútuos)
+      const listaRestricoesEl = document.getElementById('lista-restricoes');
+      const paresExibidos = new Set();
+      const chipsRestricoes = [];
+
+      estado.restricoes.forEach(r => {
+        const chaveOrdenada = [r.deId, r.paraId].sort().join('|');
+        if (paresExibidos.has(chaveOrdenada)) return;
+        paresExibidos.add(chaveOrdenada);
+
+        const pA = estado.participantes.find(p => p.id === r.deId);
+        const pB = estado.participantes.find(p => p.id === r.paraId);
+        if (pA && pB) {
+          chipsRestricoes.push(`
+            <div class="inline-flex items-center gap-2 bg-red-50 border-2 border-red-200 text-red-950 px-4 py-2 rounded-xl text-base font-bold">
+              <span>🚫 ${escapeHTML(pA.nome)} ↔ ${escapeHTML(pB.nome)}</span>
+              <button type="button" onclick="removerRestricao('${r.id}')" class="ml-1 text-red-700 hover:text-red-950 font-extrabold px-2 py-0.5 rounded-lg hover:bg-red-200 cursor-pointer" title="Remover bloqueio">
+                ✕
+              </button>
+            </div>
+          `);
+        }
+      });
+
+      listaRestricoesEl.innerHTML = chipsRestricoes.length > 0
+        ? chipsRestricoes.join('')
+        : '<p class="text-slate-500 text-base">Nenhum bloqueio configurado. Todos podem tirar qualquer pessoa (exceto a si mesmos).</p>';
+
+      // Botão de sortear e área de envio sigiloso
+      const btnSortearTexto = document.getElementById('texto-btn-sortear');
+      const areaResultados = document.getElementById('area-resultados-sigilosos');
+      const cardsContainer = document.getElementById('cards-envio-whatsapp');
+
+      if (estado.sorteio) {
+        btnSortearTexto.textContent = 'Sortear Novamente';
+        areaResultados.classList.remove('hidden');
+
+        // Mostrar aviso caso esteja rodando via file://
+        const avisoLocal = document.getElementById('aviso-link-local');
+        if (window.location.protocol === 'file:') {
+          avisoLocal.classList.remove('hidden');
+        } else {
+          avisoLocal.classList.add('hidden');
+        }
+
+        cardsContainer.innerHTML = estado.participantes.map(p => `
+          <div class="bg-slate-50 border-2 border-slate-200 p-5 rounded-2xl flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Enviar link secreto para:</span>
+                <h3 class="text-2xl font-extrabold text-slate-900">${escapeHTML(p.nome)}</h3>
+              </div>
+              <span class="text-3xl" aria-hidden="true">🔐</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="enviarPeloWhatsApp('${p.id}')" class="w-full bg-[#15803D] hover:bg-[#166534] text-white font-bold py-3.5 px-4 rounded-xl text-base shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>📱 Enviar Link no WhatsApp</span>
+              </button>
+
+              <button type="button" onclick="copiarMensagem('${p.id}', this)" class="w-full bg-white hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-bold py-3.5 px-4 rounded-xl text-base transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>📋 Copiar Link Secreto</span>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        btnSortearTexto.textContent = 'Realizar Sorteio Agora!';
+        areaResultados.classList.add('hidden');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. TELA DO PARTICIPANTE (MODO IDOSO / PASSAR O CELULAR / LINK SECRETO)
+    // -----------------------------------------------------------------------
+    function prepararTelaParticipante() {
+      // Se o usuário abriu diretamente via Link Secreto (#revelar=...), respeita o fluxo do link
+      if (dadosLinkSecretoAtual) {
+        abrirFluxoPorLinkSecreto(dadosLinkSecretoAtual);
+        return;
+      }
+
+      document.getElementById('banner-link-secreto').classList.add('hidden');
+      participanteSelecionadoId = null;
+
+      const semSorteio = document.getElementById('participante-sem-sorteio');
+      const fluxo = document.getElementById('participante-fluxo');
+
+      if (!estado.sorteio || estado.participantes.length < 3) {
+        semSorteio.classList.remove('hidden');
+        fluxo.classList.add('hidden');
+        return;
+      }
+
+      semSorteio.classList.add('hidden');
+      fluxo.classList.remove('hidden');
+
+      voltarParaListaNomes();
+
+      const grade = document.getElementById('grade-nomes-participantes');
+      grade.innerHTML = estado.participantes.map(p => `
+        <button type="button" onclick="selecionarParticipante('${p.id}')"
+          class="w-full bg-slate-50 hover:bg-amber-50 active:bg-amber-100 border-3 border-slate-300 hover:border-natal-vermelho text-slate-900 font-extrabold text-2xl sm:text-3xl py-6 px-6 rounded-2xl shadow-sm transition flex items-center justify-between gap-4 text-left cursor-pointer">
+          <span>👤 ${escapeHTML(p.nome)}</span>
+          <span class="text-natal-vermelho text-2xl" aria-hidden="true">➔</span>
+        </button>
+      `).join('');
+    }
+
+    function selecionarParticipante(id) {
+      participanteSelecionadoId = id;
+      const pessoa = estado.participantes.find(p => p.id === id);
+      if (!pessoa) return;
+
+      tocarSomSuave('clique');
+      document.getElementById('nome-confirmacao').textContent = pessoa.nome;
+
+      document.getElementById('etapa-escolher-nome').classList.add('hidden');
+      document.getElementById('etapa-resultado-revelado').classList.add('hidden');
+      document.getElementById('etapa-confirmar-identidade').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function voltarParaListaNomes() {
+      participanteSelecionadoId = null;
+      document.getElementById('etapa-confirmar-identidade').classList.add('hidden');
+      document.getElementById('etapa-resultado-revelado').classList.add('hidden');
+      document.getElementById('etapa-escolher-nome').classList.remove('hidden');
+    }
+
+    function revelarAmigoOculto() {
+      // Caso venha de um Link Secreto externo
+      if (dadosLinkSecretoAtual) {
+        tocarSomSuave('revelar');
+        preencherCartaoRevelacao({
+          quemTiraNome: dadosLinkSecretoAtual.q,
+          tiradoNome: dadosLinkSecretoAtual.t,
+          corNome: dadosLinkSecretoAtual.c || 'Não informada',
+          corHex: dadosLinkSecretoAtual.h || inferirHexDaCor(dadosLinkSecretoAtual.c),
+          presente: dadosLinkSecretoAtual.p,
+          valor: dadosLinkSecretoAtual.v,
+          data: dadosLinkSecretoAtual.d,
+          regras: dadosLinkSecretoAtual.r
+        });
+        return;
+      }
+
+      if (!participanteSelecionadoId || !estado.sorteio) return;
+
+      const quemTira = estado.participantes.find(p => p.id === participanteSelecionadoId);
+      const tiradoId = estado.sorteio[participanteSelecionadoId];
+      const tirado = estado.participantes.find(p => p.id === tiradoId);
+
+      if (!quemTira || !tirado) return;
+
+      tocarSomSuave('revelar');
+      preencherCartaoRevelacao({
+        quemTiraNome: quemTira.nome,
+        tiradoNome: tirado.nome,
+        corNome: tirado.cor || 'Não informada',
+        corHex: tirado.corHex || inferirHexDaCor(tirado.cor),
+        presente: tirado.presente,
+        valor: estado.config.valor,
+        data: estado.config.data,
+        regras: estado.config.regras
+      });
+    }
+
+    function preencherCartaoRevelacao(info) {
+      document.getElementById('resultado-quem-tirou').textContent = info.quemTiraNome;
+      document.getElementById('resultado-nome-sorteado').textContent = info.tiradoNome;
+      document.getElementById('resultado-cor-sorteado').textContent = info.corNome;
+      document.getElementById('amostra-cor-sorteado').style.backgroundColor = info.corHex;
+
+      document.getElementById('resultado-sugestao-presente').textContent =
+        info.presente ? info.presente : 'A pessoa não deixou sugestão de presente.';
+
+      const valorEl = document.getElementById('resultado-valor');
+      const dataEl = document.getElementById('resultado-data');
+      const regrasEl = document.getElementById('resultado-regras');
+      const blocoExtras = document.getElementById('bloco-detalhes-extras');
+
+      valorEl.innerHTML = info.valor ? `<strong>💰 Valor sugerido:</strong> ${escapeHTML(info.valor)}` : '';
+      dataEl.innerHTML = info.data ? `<strong>📅 Data:</strong> ${escapeHTML(info.data)}` : '';
+      regrasEl.innerHTML = info.regras ? `<strong>📝 Recado:</strong> ${escapeHTML(info.regras)}` : '';
+
+      if (!info.valor && !info.data && !info.regras) {
+        blocoExtras.classList.add('hidden');
+      } else {
+        blocoExtras.classList.remove('hidden');
+      }
+
+      document.getElementById('etapa-escolher-nome').classList.add('hidden');
+      document.getElementById('etapa-confirmar-identidade').classList.add('hidden');
+      document.getElementById('etapa-resultado-revelado').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function esconderResultado() {
+      tocarSomSuave('clique');
+      if (dadosLinkSecretoAtual) {
+        // Volta para a tela de confirmação do próprio link secreto
+        document.getElementById('etapa-resultado-revelado').classList.add('hidden');
+        document.getElementById('etapa-confirmar-identidade').classList.remove('hidden');
+        mostrarToast('🙈 Resultado escondido com segurança!');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      voltarParaListaNomes();
+      mostrarToast('🙈 Resultado escondido! Pode passar o celular para o próximo familiar.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function abrirFluxoPorLinkSecreto(dados) {
+      document.getElementById('banner-link-secreto').classList.remove('hidden');
+      document.getElementById('participante-sem-sorteio').classList.add('hidden');
+      document.getElementById('participante-fluxo').classList.remove('hidden');
+
+      document.getElementById('nome-confirmacao').textContent = dados.q;
+      document.getElementById('etapa-escolher-nome').classList.add('hidden');
+      document.getElementById('etapa-resultado-revelado').classList.add('hidden');
+      document.getElementById('etapa-confirmar-identidade').classList.remove('hidden');
+    }
+
+    function sairModoLinkSecreto() {
+      dadosLinkSecretoAtual = null;
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      document.getElementById('banner-link-secreto').classList.add('hidden');
+      mudarAba('organizador');
+    }
+
+    function verificarHashLinkSecreto() {
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#revelar=')) {
+        const token = hash.replace('#revelar=', '').trim();
+        const decodificado = decodificarPayloadBase64(token);
+        if (decodificado && decodificado.q && decodificado.t) {
+          dadosLinkSecretoAtual = decodificado;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Utilitário para evitar XSS ao inserir textos do usuário
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Inicialização ao carregar a página
+    window.addEventListener('DOMContentLoaded', () => {
+      carregarEstado();
+      renderizarTudo();
+      if (verificarHashLinkSecreto()) {
+        mudarAba('participante');
+      } else {
+        mudarAba(estado.abaAtiva || 'organizador');
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (verificarHashLinkSecreto()) {
+        mudarAba('participante');
+      }
+    });
+  </script>
+</body>
+</html>
